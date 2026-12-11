@@ -1,0 +1,119 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: solu-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: solu_reckon
+      POSTGRES_USER: solu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solu_secret_change_me}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: solu-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+
+  emqx:
+    image: emqx/emqx:5.8
+    container_name: solu-emqx
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "8083:8083"
+      - "18083:18083"
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable-tensorrt
+    container_name: solu-frigate
+    restart: unless-stopped
+    shm_size: "512mb"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./infra/frigate/config.yml:/config/config.yml:ro
+      - frigate_media:/media/frigate
+    ports:
+      - "5000:5000"
+      - "1935:1935"
+      - "8554:8554"
+      - "1984:1984"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    depends_on:
+      - emqx
+
+  martin:
+    image: ghcr.io/maplibre/martin:v0.14.2
+    container_name: solu-martin
+    restart: unless-stopped
+    volumes:
+      - ./infra/tiles:/tiles:ro
+    command: /tiles
+    ports:
+      - "3001:3000"
+
+  traccar:
+    image: traccar/traccar:latest
+    container_name: solu-traccar
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+      - "5055:5055"
+
+  backend:
+    build:
+      context: ./backend
+    container_name: solu-backend
+    restart: unless-stopped
+    environment:
+      SOLU_JWT_SECRET: ${SOLU_JWT_SECRET:-solu-dev-jwt-secret-change-me}
+      DATABASE_URL: postgresql://solu:${POSTGRES_PASSWORD:-solu_secret_change_me}@postgres:5432/solu_reckon
+      REDIS_URL: redis://redis:6379/0
+      EMQX_HOST: emqx
+      FRIGATE_URL: http://frigate:5000
+      GO2RTC_URL: http://frigate:1984
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+      - emqx
+      - frigate
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: solu-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_WS_URL: ws://localhost:8000/ws/command
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: solu-proxy
+    restart: unless-stopped
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+      - backend
+      - frigate
+      - martin
+
+volumes:
+  pg_data:
+  frigate_media:

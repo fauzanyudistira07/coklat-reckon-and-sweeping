@@ -1,0 +1,104 @@
+mqtt:
+  enabled: true
+  host: emqx
+  port: 1883
+  topic_prefix: frigate
+
+go2rtc:
+  rtmp:
+    listen: ":1935"
+  rtsp:
+    listen: ":8554"
+  webrtc:
+    listen: ":8555"
+    candidates:
+      - stun:8555
+  streams:
+    drone-a3:
+      - rtmp://127.0.0.1:1935/drone-a3
+    agent-01:
+      - rtmp://127.0.0.1:1935/agent-01
+    agent-02:
+      - rtmp://127.0.0.1:1935/agent-02
+    agent-03:
+      - rtmp://127.0.0.1:1935/agent-03
+
+detectors:
+  tensorrt:
+    type: tensorrt
+    device: 0
+
+model:
+  path: /config/model_cache/aerial_person_visdrone.trt
+  input_tensor: nchw
+  input_pixel_format: rgb
+  width: 640
+  height: 640
+
+cameras:
+  drone-a3:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/drone-a3
+          roles:
+            - detect
+            - record
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 8
+    objects:
+      track:
+        - person
+    record:
+      enabled: true
+      retain:
+        days: 5
+        mode: motion
+
+  agent-01:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/agent-01
+          roles:
+            - record
+    detect:
+      enabled: false
+    record:
+      enabled: true
+      retain:
+        days: 5
+        mode: all
+
+  agent-02:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/agent-02
+          roles:
+            - record
+    detect:
+      enabled: false
+    record:
+      enabled: true
+      retain:
+        days: 5
+        mode: all
+
+  agent-03:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/agent-03
+          roles:
+            - record
+    detect:
+      enabled: false
+    record:
+      enabled: true
+      retain:
+        days: 5
+        mode: all

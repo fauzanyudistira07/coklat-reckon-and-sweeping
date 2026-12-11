@@ -1,0 +1,33 @@
+:80 {
+  # Gate all media & Frigate API routes behind FastAPI auth verification
+  @protected {
+    path /api/webrtc* /api/events* /frigate/*
+  }
+
+  handle @protected {
+    forward_auth backend:8000 {
+      uri /api/auth/verify
+      header_up Authorization {http.request.header.Authorization}
+      header_up Cookie {http.request.header.Cookie}
+    }
+    reverse_proxy /api/webrtc* frigate:1984
+    reverse_proxy /api/events* frigate:5000
+  }
+
+  handle /api/* {
+    reverse_proxy backend:8000
+  }
+
+  handle /ws/* {
+    reverse_proxy backend:8000
+  }
+
+  handle /tiles/* {
+    uri strip_prefix /tiles
+    reverse_proxy martin:3000
+  }
+
+  handle {
+    reverse_proxy frontend:3000
+  }
+}

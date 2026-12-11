@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root,
+[data-theme="dark"] {
+  --color-bg-canvas: #071a22;
+  --color-bg-sidebar: #062135;
+  --color-bg-surface: #0a1e27;
+  --color-bg-surface-elevated: #0d242e;
+  --color-bg-surface-subtle: #132b36;
+  --color-border-subtle: #132b36;
+  --color-border-default: #233b46;
+
+  --color-brand-primary: #b8f21d;
+  --color-brand-hover: #bef055;
+  --color-text-brand: #b8f21d;
+  --color-text-on-brand: #071a22;
+
+  --color-text-primary: #f7fafb;
+  --color-text-secondary: #93a9b4;
+  --color-text-muted: #93a9b4;
+
+  --color-status-success-bg: #064e3b;
+  --color-status-success-text: #34d399;
+  --color-status-info-bg: #0c4a6e;
+  --color-status-info-text: #38bdf8;
+  --color-status-warning-bg: #78350f;
+  --color-status-warning-text: #fbbf24;
+  --color-status-danger-bg: #4a1510;
+  --color-status-danger-text: #f28b7e;
+  --color-danger-solid: #e56b5d;
+
+  --elevation-xs: 0 1px 2px rgba(7, 26, 34, 0.25);
+  --elevation-sm: 0 4px 10px -2px rgba(7, 26, 34, 0.35);
+  --elevation-md: 0 12px 24px -4px rgba(7, 26, 34, 0.45);
+  --elevation-lg: 0 24px 48px -12px rgba(7, 26, 34, 0.65);
+  --glow-brand: 0 0 16px rgba(184, 242, 29, 0.22);
+}
+
+[data-theme="light"] {
+  --color-bg-canvas: #f7fafb;
+  --color-bg-sidebar: #071a22;
+  --color-bg-surface: #ffffff;
+  --color-bg-surface-elevated: #ffffff;
+  --color-bg-surface-subtle: #eff4f6;
+  --color-border-subtle: #dfe8ec;
+  --color-border-default: #c3c5c6;
+
+  --color-brand-primary: #b8f21d;
+  --color-brand-hover: #a3ee00;
+  --color-text-brand: #4b7d00;
+  --color-text-on-brand: #071a22;
+
+  --color-text-primary: #071a22;
+  --color-text-secondary: #4c626c;
+  --color-text-muted: #5c737e;
+
+  --color-status-success-bg: #ecfdf5;
+  --color-status-success-text: #047857;
+  --color-status-info-bg: #f0f9ff;
+  --color-status-info-text: #0369a1;
+  --color-status-warning-bg: #fffbeb;
+  --color-status-warning-text: #b45309;
+  --color-status-danger-bg: #fef2f0;
+  --color-status-danger-text: #c94235;
+  --color-danger-solid: #c94235;
+
+  --elevation-xs: 0 1px 2px rgba(7, 26, 34, 0.06);
+  --elevation-sm: 0 4px 10px -2px rgba(7, 26, 34, 0.08);
+  --elevation-md: 0 12px 24px -4px rgba(7, 26, 34, 0.12);
+  --elevation-lg: 0 24px 48px -12px rgba(7, 26, 34, 0.18);
+  --glow-brand: 0 0 14px rgba(75, 125, 0, 0.18);
+}
+
+@theme inline {
+  --font-display: var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(184, 242, 29, 0.28);
+  color: var(--color-text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Tactical Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-default);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* Interactive tactile transition */
+.tactile-btn {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+html[data-text-scale="large"] {
+  font-size: 112.5%;
+}
+
+html[data-text-scale="large"] .text-\[10px\] {
+  font-size: 12px;
+}
+
+html[data-text-scale="large"] .text-\[11px\] {
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-ping,
+  .animate-spin {
+    animation: none !important;
+  }
+  .tactile-btn {
+    transition: none !important;
+  }
+}
+
+html[data-reduced-motion="true"] .animate-pulse,
+html[data-reduced-motion="true"] .animate-ping,
+html[data-reduced-motion="true"] .animate-spin {
+  animation: none !important;
+}
+
+html[data-reduced-motion="true"] * {
+  scroll-behavior: auto !important;
+  transition-duration: 0ms !important;
+}
+
+/* MapLibre popup dark integration */
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background: rgba(7, 26, 34, 0.72) !important;
+  color: #93a9b4 !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #38bdf8 !important;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #solu-print-report,
+  #solu-print-report * {
+    visibility: visible !important;
+  }
+  #solu-print-report {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #071a22 !important;
+    padding: 24px !important;
+    z-index: 9999 !important;
+  }
+}
